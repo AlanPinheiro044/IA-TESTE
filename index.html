@@ -1,1 +1,841 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Facility AI - Sua inteligência, sua companhia de estudos.">
+  <title>Facility AI</title>
+
+  <style>
+    :root {
+      --bg: #0b1020;
+      --sidebar: #0e1628;
+      --panel: #121e33;
+      --panel2: #172640;
+      --border: #263650;
+      --text: #edf3ff;
+      --muted: #91a3bd;
+      --blue: #65aaff;
+      --blue2: #357de0;
+      --green: #43d6a0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    button, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+
+    .sidebar {
+      width: 265px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform .25s;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 5px 7px 23px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #285d9d, #152c4d);
+      display: grid;
+      place-items: center;
+      font-size: 23px;
+      box-shadow: 0 5px 20px #3279d333;
+    }
+
+    .brand-name {
+      font-size: 19px;
+      font-weight: 750;
+      letter-spacing: -.5px;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .new-chat {
+      background: #1b3453;
+      color: white;
+      border: 1px solid #34547a;
+      padding: 13px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      font-weight: 600;
+      transition: .2s;
+    }
+
+    .new-chat:hover {
+      background: #25466f;
+    }
+
+    .side-label {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 27px 8px 12px;
+    }
+
+    .history {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      padding: 11px;
+      border-radius: 8px;
+      color: #b9c9df;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-item:hover {
+      background: var(--panel2);
+      color: white;
+    }
+
+    .history-empty {
+      font-size: 12px;
+      color: #73849e;
+      padding: 5px 9px;
+    }
+
+    .side-footer {
+      margin-top: auto;
+      padding: 15px 7px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #24466f;
+      font-weight: bold;
+    }
+
+    .profile-info strong {
+      font-size: 12px;
+      display: block;
+    }
+
+    .profile-info span {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* MAIN */
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      height: 66px;
+      padding: 0 25px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .menu-btn {
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      font-size: 22px;
+      display: none;
+    }
+
+    .top-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .status {
+      font-size: 11px;
+      color: var(--green);
+      background: #123329;
+      border: 1px solid #205743;
+      padding: 6px 10px;
+      border-radius: 20px;
+    }
+
+    .chat-area {
+      flex: 1;
+      width: 100%;
+      max-width: 900px;
+      margin: auto;
+      padding: 35px 25px 25px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* WELCOME */
+
+    .welcome {
+      margin: auto;
+      width: 100%;
+      max-width: 680px;
+      padding: 30px 0;
+      text-align: center;
+    }
+
+    .welcome-logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 24px;
+      margin: 0 auto 24px;
+      display: grid;
+      place-items: center;
+      font-size: 38px;
+      background: linear-gradient(145deg, #254f82, #14263e);
+      box-shadow: 0 12px 45px #4388dc26;
+    }
+
+    .welcome h1 {
+      font-size: clamp(25px, 5vw, 37px);
+      letter-spacing: -1px;
+      margin-bottom: 13px;
+    }
+
+    .welcome h1 span {
+      color: var(--blue);
+    }
+
+    .welcome > p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+      max-width: 510px;
+      margin: 0 auto;
+    }
+
+    .suggestions {
+      margin-top: 36px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      text-align: left;
+    }
+
+    .suggestion {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 16px;
+      color: var(--text);
+      transition: .2s;
+      min-height: 85px;
+    }
+
+    .suggestion:hover {
+      border-color: var(--blue);
+      background: var(--panel2);
+      transform: translateY(-2px);
+    }
+
+    .suggestion strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    .suggestion span {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    /* MESSAGES */
+
+    .messages {
+      display: none;
+      flex-direction: column;
+      gap: 25px;
+      padding-bottom: 25px;
+    }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      animation: appear .25s ease;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message-avatar {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: #1c385a;
+    }
+
+    .message.user .message-avatar {
+      background: #244d70;
+    }
+
+    .message-content {
+      min-width: 0;
+      flex: 1;
+      padding-top: 3px;
+    }
+
+    .message-name {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 9px;
+    }
+
+    .message-text {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #cfdaea;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .message.user .message-text {
+      color: white;
+    }
+
+    .typing {
+      color: var(--muted);
+      font-size: 13px;
+      animation: pulse 1s infinite alternate;
+    }
+
+    @keyframes pulse {
+      to { opacity: .4; }
+    }
+
+    /* INPUT */
+
+    .composer-wrap {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 10px 25px 20px;
+    }
+
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid #344968;
+      padding: 13px 13px 13px 18px;
+      border-radius: 17px;
+      transition: .2s;
+    }
+
+    .composer:focus-within {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px #65aaff15;
+    }
+
+    .composer textarea {
+      flex: 1;
+      resize: none;
+      max-height: 130px;
+      min-height: 25px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .composer textarea::placeholder {
+      color: #71849e;
+    }
+
+    .send-btn {
+      width: 39px;
+      height: 39px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--blue2);
+      color: white;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover {
+      background: #5599f2;
+    }
+
+    .send-btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 10px;
+      color: #71839e;
+      margin-top: 12px;
+    }
+
+    /* MOBILE */
+
+    @media(max-width: 700px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 10;
+        transform: translateX(-100%);
+        box-shadow: 15px 0 40px #0008;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .menu-btn {
+        display: block;
+      }
+
+      .topbar {
+        padding: 0 16px;
+      }
+
+      .chat-area {
+        padding: 25px 17px 15px;
+      }
+
+      .composer-wrap {
+        padding: 10px 14px 16px;
+      }
+
+      .suggestions {
+        grid-template-columns: 1fr;
+        gap: 9px;
+        margin-top: 25px;
+      }
+
+      .suggestion {
+        min-height: 70px;
+      }
+
+      .welcome {
+        padding: 15px 0;
+      }
+
+      .welcome-logo {
+        width: 65px;
+        height: 65px;
+        font-size: 32px;
+      }
+
+      .message-text {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">✧</div>
+      <div>
+        <div class="brand-name">Facility AI</div>
+        <div class="brand-sub">Inteligência que acolhe.</div>
+      </div>
+    </div>
+
+    <button class="new-chat" id="newChat">
+      <span>＋</span> Nova conversa
+    </button>
+
+    <div class="side-label">Conversas recentes</div>
+    <div class="history" id="history">
+      <div class="history-empty">Suas conversas aparecerão aqui.</div>
+    </div>
+
+    <div class="side-footer">
+      <div class="profile">
+        <div class="avatar">F</div>
+        <div class="profile-info">
+          <strong>Visitante</strong>
+          <span>Modo demonstração</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div class="top-left">
+        <button class="menu-btn" id="menuBtn">☰</button>
+        <div class="top-title">Assistente inteligente</div>
+      </div>
+      <div class="status">● Demonstração</div>
+    </header>
+
+    <section class="chat-area">
+
+      <div class="welcome" id="welcome">
+        <div class="welcome-logo">✧</div>
+
+        <h1>Olá! <span>Que bom ter você aqui.</span></h1>
+
+        <p id="welcomeText">
+          Sou a Facility AI. Estou aqui para conversar,
+          ajudar nos estudos, esclarecer dúvidas e explorar
+          novas ideias com você. Por onde começamos?
+        </p>
+
+        <div class="suggestions">
+          <button class="suggestion" data-question="Explique o que é inteligência artificial.">
+            <strong>✧ Inteligência artificial</strong>
+            <span>Descubra como funciona a tecnologia.</span>
+          </button>
+
+          <button class="suggestion" data-question="Me ajude a estudar matemática.">
+            <strong>▤ Estudos e aprendizado</strong>
+            <span>Aprenda conteúdos de maneira simples.</span>
+          </button>
+
+          <button class="suggestion" data-question="Quero aprender programação. Por onde começo?">
+            <strong>⌘ Programação</strong>
+            <span>Explore o mundo do desenvolvimento.</span>
+          </button>
+
+          <button class="suggestion" data-question="Tenho uma dúvida e gostaria de conversar.">
+            <strong>♡ Conversar</strong>
+            <span>Compartilhe suas dúvidas e ideias.</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="messages" id="messages"></div>
+
+    </section>
+
+    <footer class="composer-wrap">
+      <div class="composer">
+        <textarea
+          id="userInput"
+          rows="1"
+          maxlength="4000"
+          placeholder="Pergunte qualquer coisa à Facility AI..."
+          aria-label="Digite sua mensagem"
+        ></textarea>
+
+        <button class="send-btn" id="sendBtn" aria-label="Enviar mensagem">
+          ↑
+        </button>
+      </div>
+
+      <div class="disclaimer">
+        Facility AI • Protótipo em desenvolvimento. Respostas demonstrativas.
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  const welcome = document.getElementById("welcome");
+  const welcomeText = document.getElementById("welcomeText");
+  const messages = document.getElementById("messages");
+  const input = document.getElementById("userInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const historyBox = document.getElementById("history");
+  const sidebar = document.getElementById("sidebar");
+
+  const greetings = [
+    "Olá! Que bom ter você aqui. Como posso ajudar hoje?",
+    "Bem-vindo! Estou pronta para explorar novas ideias com você.",
+    "Oi! Este espaço é seu. Pode perguntar, aprender e compartilhar suas dúvidas.",
+    "Que bom receber você! Vamos descobrir algo novo juntos?"
+  ];
+
+  let chats = [];
+  let currentChat = null;
+  let busy = false;
+
+  function createChat() {
+    currentChat = {
+      id: Date.now(),
+      title: "Nova conversa",
+      messages: []
+    };
+
+    chats.unshift(currentChat);
+    messages.innerHTML = "";
+    messages.style.display = "none";
+    welcome.style.display = "block";
+
+    welcomeText.textContent =
+      greetings[Math.floor(Math.random() * greetings.length)];
+
+    renderHistory();
+    sidebar.classList.remove("open");
+    input.focus();
+  }
+
+  function renderHistory() {
+    historyBox.innerHTML = "";
+
+    if (chats.length === 0) {
+      historyBox.innerHTML =
+        '<div class="history-empty">Suas conversas aparecerão aqui.</div>';
+      return;
+    }
+
+    chats.slice(0, 15).forEach(chat => {
+      const item = document.createElement("div");
+      item.className = "history-item";
+      item.textContent = "◌  " + chat.title;
+      item.onclick = () => openChat(chat.id);
+      historyBox.appendChild(item);
+    });
+  }
+
+  function openChat(id) {
+    currentChat = chats.find(chat => chat.id === id);
+
+    if (!currentChat) return;
+
+    welcome.style.display = "none";
+    messages.style.display = "flex";
+    messages.innerHTML = "";
+
+    currentChat.messages.forEach(message => {
+      renderMessage(message.role, message.text);
+    });
+
+    sidebar.classList.remove("open");
+  }
+
+  function renderMessage(role, text) {
+    const message = document.createElement("div");
+    message.className = "message " + role;
+
+    const avatar = document.createElement("div");
+    avatar.className = "message-avatar";
+    avatar.textContent = role === "user" ? "U" : "✧";
+
+    const content = document.createElement("div");
+    content.className = "message-content";
+
+    const name = document.createElement("div");
+    name.className = "message-name";
+    name.textContent = role === "user" ? "Você" : "Facility AI";
+
+    const body = document.createElement("div");
+    body.className = "message-text";
+    body.textContent = text;
+
+    content.appendChild(name);
+    content.appendChild(body);
+
+    message.appendChild(avatar);
+    message.appendChild(content);
+
+    messages.appendChild(message);
+    messages.scrollTop = messages.scrollHeight;
+
+    return message;
+  }
+
+  function demoResponse(question) {
+    const q = question.toLowerCase();
+
+    if (q.includes("inteligência artificial") || q.includes("o que é ia")) {
+      return "A inteligência artificial é uma área da tecnologia que desenvolve sistemas capazes de realizar tarefas que normalmente exigem habilidades humanas, como compreender linguagem, reconhecer padrões e gerar respostas.\n\nExistem diferentes tipos de IA, incluindo sistemas de aprendizado de máquina e modelos de linguagem.\n\nEsta é uma resposta demonstrativa da Facility AI.";
+    }
+
+    if (q.includes("matemática") || q.includes("matematica")) {
+      return "Claro! A matemática pode ficar muito mais fácil quando dividimos o conteúdo em etapas.\n\nPodemos trabalhar com operações, equações, geometria, porcentagem e muitos outros assuntos.\n\nQual conteúdo você está estudando?";
+    }
+
+    if (q.includes("programação") || q.includes("programacao")) {
+      return "Que interessante! Para começar na programação, recomendo aprender lógica computacional e depois explorar HTML, CSS e JavaScript.\n\nCom essas ferramentas você já consegue criar sites e aplicações.\n\nEsta é uma resposta de demonstração.";
+    }
+
+    if (q.includes("obrigado") || q.includes("obrigada")) {
+      return "Por nada! É muito bom poder ajudar. Sempre que tiver uma dúvida, pode perguntar!";
+    }
+
+    if (q.includes("oi") || q.includes("olá") || q.includes("ola")) {
+      return "Olá! Que bom conversar com você! 😊\n\nO que gostaria de explorar hoje?";
+    }
+
+    return "Obrigado por compartilhar sua pergunta!\n\nA Facility AI ainda está em sua primeira versão demonstrativa. Nesta etapa, estou testando a interface e algumas respostas básicas.\n\nEm uma próxima atualização, vou receber um modelo de inteligência artificial real para compreender suas perguntas, manter o contexto e oferecer respostas muito mais completas.\n\nEstamos construindo isso juntos! ✨";
+  }
+
+  function showTyping() {
+    const element = renderMessage("assistant", "Pensando...");
+    element.querySelector(".message-text").className = "typing";
+    return element;
+  }
+
+  async function sendMessage(customText) {
+    if (busy) return;
+
+    const text = (customText || input.value).trim();
+    if (!text) return;
+
+    if (!currentChat) {
+      currentChat = {
+        id: Date.now(),
+        title: text.slice(0, 35),
+        messages: []
+      };
+      chats.unshift(currentChat);
+    }
+
+    busy = true;
+    sendBtn.disabled = true;
+
+    welcome.style.display = "none";
+    messages.style.display = "flex";
+
+    input.value = "";
+
+    currentChat.messages.push({
+      role: "user",
+      text: text
+    });
+
+    if (currentChat.messages.length === 1) {
+      currentChat.title = text.slice(0, 35);
+    }
+
+    renderMessage("user", text);
+    renderHistory();
+
+    const typing = showTyping();
+
+    await new Promise(resolve => setTimeout(resolve, 900));
+
+    typing.remove();
+
+    const answer = demoResponse(text);
+
+    currentChat.messages.push({
+      role: "assistant",
+      text: answer
+    });
+
+    renderMessage("assistant", answer);
+
+    busy = false;
+    sendBtn.disabled = false;
+    input.focus();
+  }
+
+  document.getElementById("newChat").addEventListener("click", createChat);
+
+  document.getElementById("menuBtn").addEventListener("click", () => {
+    sidebar.classList.toggle("open");
+  });
+
+  sendBtn.addEventListener("click", () => sendMessage());
+
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendMessage();
+    }
+  });
+
+  input.addEventListener("input", () => {
+    input.style.height = "25px";
+    input.style.height = Math.min(input.scrollHeight, 130) + "px";
+  });
+
+  document.querySelectorAll(".suggestion").forEach(button => {
+    button.addEventListener("click", () => {
+      sendMessage(button.dataset.question);
+    });
+  });
+
+  createChat();
+</script>
+
+</body>
+  </html>
+  
