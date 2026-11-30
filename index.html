@@ -1,574 +1,105 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b1020">
-<meta name="description" content="Facility AI - Inteligência que acolhe.">
-<title>Facility AI</title>
-
-<style>
-:root {
-  --bg:#0b1020;
-  --sidebar:#0e1628;
-  --panel:#121e33;
-  --panel2:#172640;
-  --border:#263650;
-  --text:#edf3ff;
-  --muted:#91a3bd;
-  --blue:#65aaff;
-  --blue2:#357de0;
-  --green:#43d6a0;
-  --danger:#ff7373;
-}
-
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
-button,input,textarea{font:inherit}
-button{cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-
-.app{display:flex;min-height:100vh}
-
-.sidebar{
- width:265px;background:var(--sidebar);
- border-right:1px solid var(--border);
- padding:20px 14px;display:flex;flex-direction:column;
- flex-shrink:0;transition:transform .25s
-}
-
-.brand{display:flex;align-items:center;gap:11px;padding:5px 7px 23px}
-.logo,.welcome-logo{
- background:linear-gradient(145deg,#285d9d,#152c4d);
- display:grid;place-items:center;color:white
-}
-.logo{width:42px;height:42px;border-radius:13px;font-size:23px}
-.brand-name{font-size:19px;font-weight:750}
-.brand-sub{font-size:10px;color:var(--muted);margin-top:3px}
-
-.new-chat,.primary-btn{
- background:#1b3453;color:white;border:1px solid #34547a;
- padding:13px;border-radius:11px;font-weight:600
-}
-.new-chat{display:flex;gap:10px;width:100%;text-align:left}
-.new-chat:hover,.primary-btn:hover{background:#25466f}
-
-.side-label{
- color:var(--muted);font-size:11px;text-transform:uppercase;
- letter-spacing:1px;margin:27px 8px 12px
-}
-
-.history{display:flex;flex-direction:column;gap:5px;overflow-y:auto}
-.history-row{display:flex;align-items:center;gap:4px}
-.history-item{
- flex:1;min-width:0;padding:11px;border-radius:8px;
- color:#b9c9df;font-size:13px;cursor:pointer;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis
-}
-.history-item:hover,.history-item.active{background:var(--panel2);color:white}
-.delete-chat{
- border:0;background:transparent;color:#8294ad;
- padding:8px;border-radius:7px
-}
-.delete-chat:hover{color:var(--danger);background:#34202a}
-.history-empty{font-size:12px;color:#73849e;padding:5px 9px}
-
-.side-footer{margin-top:auto;padding:15px 7px 0;border-top:1px solid var(--border)}
-.profile{display:flex;align-items:center;gap:10px;min-width:0}
-.avatar{
- width:35px;height:35px;border-radius:50%;display:grid;
- place-items:center;background:#24466f;font-weight:bold;flex-shrink:0
-}
-.profile-info{min-width:0;flex:1}
-.profile-info strong{font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis}
-.profile-info span{font-size:10px;color:var(--muted)}
-.account-btn{
- background:transparent;border:1px solid var(--border);
- color:var(--text);padding:7px 9px;border-radius:8px;font-size:11px
-}
-
-.main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh}
-.topbar{
- min-height:66px;padding:0 25px;display:flex;align-items:center;
- justify-content:space-between;border-bottom:1px solid var(--border);gap:10px
-}
-.top-left{display:flex;align-items:center;gap:13px}
-.menu-btn{background:transparent;border:0;color:var(--text);font-size:22px;display:none}
-.top-title{font-size:14px;font-weight:600}
-.top-actions{display:flex;align-items:center;gap:9px}
-.status{font-size:11px;color:var(--green);background:#123329;border:1px solid #205743;padding:6px 10px;border-radius:20px}
-.top-account{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:8px 11px;border-radius:9px;font-size:12px}
-
-.chat-area{
- flex:1;width:100%;max-width:900px;margin:auto;padding:35px 25px 25px;
- display:flex;flex-direction:column;min-height:0
-}
-
-.welcome{margin:auto;width:100%;max-width:680px;padding:30px 0;text-align:center}
-.welcome-logo{width:76px;height:76px;border-radius:24px;margin:0 auto 24px;font-size:38px;box-shadow:0 12px 45px #4388dc26}
-.welcome h1{font-size:clamp(25px,5vw,37px);letter-spacing:-1px;margin-bottom:13px}
-.welcome h1 span{color:var(--blue)}
-.welcome>p{color:var(--muted);font-size:14px;line-height:1.8;max-width:510px;margin:auto}
-.suggestions{margin-top:36px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;text-align:left}
-.suggestion{
- background:var(--panel);border:1px solid var(--border);
- border-radius:13px;padding:16px;color:var(--text);
- transition:.2s;min-height:85px;text-align:left
-}
-.suggestion:hover{border-color:var(--blue);background:var(--panel2);transform:translateY(-2px)}
-.suggestion strong{display:block;font-size:13px;margin-bottom:7px}
-.suggestion span{color:var(--muted);font-size:11px;line-height:1.5}
-
-.messages{display:none;flex-direction:column;gap:25px;padding-bottom:25px}
-.message{display:flex;gap:12px;align-items:flex-start;animation:appear .25s ease}
-@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.message-avatar{width:34px;height:34px;flex-shrink:0;border-radius:11px;display:grid;place-items:center;background:#1c385a}
-.message.user .message-avatar{background:#244d70}
-.message-content{min-width:0;flex:1;padding-top:3px}
-.message-name{font-size:12px;font-weight:700;margin-bottom:9px}
-.message-text{font-size:14px;line-height:1.8;color:#cfdaea;white-space:pre-wrap;overflow-wrap:anywhere}
-.message.user .message-text{color:white}
-.typing{color:var(--muted);font-size:13px;animation:pulse 1s infinite alternate}
-@keyframes pulse{to{opacity:.4}}
-
-.composer-wrap{width:100%;max-width:900px;margin:0 auto;padding:10px 25px 20px}
-.composer{
- display:flex;align-items:flex-end;gap:12px;background:var(--panel);
- border:1px solid #344968;padding:13px 13px 13px 18px;border-radius:17px
-}
-.composer:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #65aaff15}
-.composer textarea{
- flex:1;resize:none;max-height:130px;min-height:25px;
- background:transparent;border:0;outline:0;color:white;font-size:14px;line-height:1.6
-}
-.composer textarea::placeholder{color:#71849e}
-.send-btn{width:39px;height:39px;border:0;border-radius:11px;background:var(--blue2);color:white;font-size:18px;flex-shrink:0}
-.send-btn:hover{background:#5599f2}
-.disclaimer{text-align:center;font-size:10px;color:#71839e;margin-top:12px}
-
-.modal-backdrop{
- position:fixed;inset:0;z-index:30;background:#020713d9;
- display:none;align-items:center;justify-content:center;padding:18px
-}
-.modal-backdrop.show{display:flex}
-.modal{
- width:100%;max-width:420px;background:#111d31;
- border:1px solid var(--border);border-radius:19px;padding:25px;
- box-shadow:0 20px 70px #0008
-}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.modal h2{font-size:21px}
-.close-modal{background:transparent;border:0;color:var(--muted);font-size:23px}
-.modal-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:20px}
-.field{margin-bottom:14px}
-.field label{display:block;font-size:12px;color:#bdcce0;margin-bottom:7px}
-.field input{
- width:100%;background:#0b1425;border:1px solid #344968;
- color:white;padding:13px;border-radius:10px;outline:none
-}
-.field input:focus{border-color:var(--blue)}
-.modal-submit{width:100%;margin-top:5px}
-.modal-links{display:flex;justify-content:space-between;gap:8px;margin-top:17px;flex-wrap:wrap}
-.link-btn{background:none;border:0;color:var(--blue);font-size:12px}
-.form-message{font-size:12px;line-height:1.5;margin-top:13px;color:var(--muted)}
-.form-message.error{color:#ff8585}
-.form-message.success{color:var(--green)}
-.guest-note{font-size:11px;color:var(--muted);text-align:center;margin-top:13px}
-.account-menu{display:none;position:absolute;right:20px;top:58px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:8px;z-index:15}
-.account-menu.show{display:block}
-.account-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:10px;border-radius:7px;font-size:12px}
-.account-menu button:hover{background:#263d5c}
-
-@media(max-width:700px){
- .sidebar{position:fixed;top:0;bottom:0;left:0;z-index:20;transform:translateX(-100%);box-shadow:15px 0 40px #0008}
- .sidebar.open{transform:translateX(0)}
- .menu-btn{display:block}
- .topbar{padding:0 14px}
- .chat-area{padding:25px 17px 15px}
- .composer-wrap{padding:10px 14px 16px}
- .suggestions{grid-template-columns:1fr;gap:9px;margin-top:25px}
- .suggestion{min-height:70px}
- .welcome{padding:15px 0}
- .welcome-logo{width:65px;height:65px;font-size:32px}
- .message-text{font-size:13px}
- .status{display:none}
- .top-account{font-size:11px;padding:7px 9px}
- .modal{padding:21px}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Facility AI - Inteligência que acolhe.">
+  <title>Facility AI</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-<div class="app">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">F</div>
+        <div><strong>Facility AI</strong><small>Inteligência que acolhe</small></div>
+      </div>
 
-<aside class="sidebar" id="sidebar">
-  <div class="brand">
-    <div class="logo">✧</div>
-    <div>
-      <div class="brand-name">Facility AI</div>
-      <div class="brand-sub">Inteligência que acolhe.</div>
-    </div>
+      <button class="new-chat" id="newChat" type="button"><span>＋</span> Nova conversa</button>
+
+      <div class="history-heading">SUAS CONVERSAS</div>
+      <div class="history-list" id="historyBox"></div>
+
+      <div class="sidebar-bottom">
+        <div class="profile">
+          <div class="avatar" id="profileAvatar">V</div>
+          <div class="profile-copy">
+            <strong id="profileName">Visitante</strong>
+            <small id="profileStatus">Modo visitante</small>
+          </div>
+        </div>
+        <button class="account-button" id="sideAccount" type="button">Entrar</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuBtn" type="button" aria-label="Abrir menu">☰</button>
+        <div class="topbar-brand"><span class="brand-mark small-mark">F</span><strong>Facility AI</strong></div>
+        <button class="top-account" id="topAccount" type="button">Entrar / Cadastrar</button>
+      </header>
+
+      <section class="chat-area">
+        <div class="welcome" id="welcome">
+          <div class="welcome-orb">✦</div>
+          <p class="eyebrow">SEU ESPAÇO DE IDEIAS</p>
+          <h1>Olá! Como posso <span>ajudar você</span> hoje?</h1>
+          <p class="welcome-description" id="welcomeText">Converse, explore ideias e transforme suas dúvidas em possibilidades.</p>
+          <div class="suggestions">
+            <button class="suggestion" type="button" data-prompt="Me ajude a organizar minhas ideias.">✧ Organizar minhas ideias</button>
+            <button class="suggestion" type="button" data-prompt="Explique um assunto de forma simples.">⌁ Aprender algo novo</button>
+            <button class="suggestion" type="button" data-prompt="Me ajude a criar um projeto.">＋ Criar um projeto</button>
+          </div>
+        </div>
+
+        <div class="messages" id="messages" aria-live="polite"></div>
+      </section>
+
+      <footer class="composer-wrap">
+        <form class="composer" id="chatForm">
+          <textarea id="messageInput" rows="1" placeholder="Envie uma mensagem para a Facility AI..." aria-label="Mensagem"></textarea>
+          <button class="send-button" id="sendBtn" type="submit" aria-label="Enviar mensagem">➤</button>
+        </form>
+        <p class="disclaimer">A Facility AI pode cometer erros. Confira informações importantes.</p>
+      </footer>
+    </main>
   </div>
 
-  <button class="new-chat" id="newChat">＋ Nova conversa</button>
+  <div class="modal-backdrop" id="authBackdrop" aria-hidden="true">
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" id="closeAuth" type="button" aria-label="Fechar">×</button>
+      <div class="modal-logo">F</div>
+      <p class="eyebrow">BEM-VINDO À FACILITY AI</p>
+      <h2 id="authTitle">Entre na sua conta</h2>
+      <p class="modal-description" id="authDescription">Acesse suas conversas de qualquer dispositivo.</p>
 
-  <div class="side-label">Conversas recentes</div>
-  <div class="history" id="history">
-    <div class="history-empty">Suas conversas aparecerão aqui.</div>
+      <form id="authForm">
+        <div class="field" id="nameField" hidden>
+          <label for="authName">Como podemos chamar você?</label>
+          <input id="authName" type="text" placeholder="Seu nome" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="authEmail">E-mail</label>
+          <input id="authEmail" type="email" placeholder="seuemail@exemplo.com" autocomplete="email" required>
+        </div>
+        <div class="field" id="passwordField">
+          <label for="authPassword">Senha</label>
+          <input id="authPassword" type="password" placeholder="Sua senha" autocomplete="current-password" minlength="6" required>
+        </div>
+        <button class="forgot-link" id="forgotPassword" type="button">Esqueci minha senha</button>
+        <p class="auth-error" id="authError" role="alert"></p>
+        <button class="auth-submit" id="authSubmit" type="submit">Entrar</button>
+      </form>
+      <p class="switch-copy"><span id="switchPrompt">Ainda não tem conta?</span> <button id="switchAuth" type="button">Criar conta</button></p>
+      <p class="secure-note">🔒 Seus dados de acesso são gerenciados pelo Firebase.</p>
+    </section>
   </div>
 
-  <div class="side-footer">
-    <div class="profile">
-      <div class="avatar" id="profileAvatar">V</div>
-      <div class="profile-info">
-        <strong id="profileName">Visitante</strong>
-        <span id="profileStatus">Modo visitante</span>
-      </div>
-      <button class="account-btn" id="sideAccount">Entrar</button>
-    </div>
-  </div>
-</aside>
-
-<main class="main">
-  <header class="topbar">
-    <div class="top-left">
-      <button class="menu-btn" id="menuBtn">☰</button>
-      <div class="top-title">Assistente inteligente</div>
-    </div>
-    <div class="top-actions">
-      <div class="status" id="connectionStatus">● Conectando...</div>
-      <button class="top-account" id="topAccount">Entrar / Cadastrar</button>
-    </div>
-  </header>
-
-  <section class="chat-area">
-    <div class="welcome" id="welcome">
-      <div class="welcome-logo">✧</div>
-      <h1>Olá! <span>Que bom ter você aqui.</span></h1>
-      <p id="welcomeText">
-        Sou a Facility AI. Estou aqui para conversar,
-        ajudar nos estudos, esclarecer dúvidas e explorar
-        novas ideias com você. Por onde começamos?
-      </p>
-
-      <div class="suggestions">
-        <button class="suggestion" data-question="Explique o que é inteligência artificial.">
-          <strong>✧ Inteligência artificial</strong>
-          <span>Descubra como funciona a tecnologia.</span>
-        </button>
-        <button class="suggestion" data-question="Me ajude a estudar matemática.">
-          <strong>▤ Estudos e aprendizado</strong>
-          <span>Aprenda conteúdos de maneira simples.</span>
-        </button>
-        <button class="suggestion" data-question="Quero aprender programação. Por onde começo?">
-          <strong>⌘ Programação</strong>
-          <span>Explore o mundo do desenvolvimento.</span>
-        </button>
-        <button class="suggestion" data-question="Tenho uma dúvida e gostaria de conversar.">
-          <strong>♡ Conversar</strong>
-          <span>Compartilhe suas dúvidas e ideias.</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="messages" id="messages"></div>
-  </section>
-
-  <footer class="composer-wrap">
-    <div class="composer">
-      <textarea id="userInput" rows="1" maxlength="4000"
-        placeholder="Pergunte qualquer coisa à Facility AI..."
-        aria-label="Digite sua mensagem"></textarea>
-      <button class="send-btn" id="sendBtn" aria-label="Enviar mensagem">↑</button>
-    </div>
-    <div class="disclaimer" id="disclaimer">
-      Facility AI • Protótipo em desenvolvimento. Respostas demonstrativas.
-    </div>
-  </footer>
-</main>
-</div>
-
-<!-- JANELA DE CONTA -->
-<div class="modal-backdrop" id="authBackdrop">
-  <div class="modal">
-    <div class="modal-head">
-      <h2 id="authTitle">Entrar na Facility AI</h2>
-      <button class="close-modal" id="closeAuth">×</button>
-    </div>
-    <p class="modal-desc" id="authDescription">
-      Entre na sua conta para salvar e acessar suas conversas.
-    </p>
-
-    <form id="authForm">
-      <div class="field" id="nameField" hidden>
-        <label for="authName">Seu nome</label>
-        <input id="authName" type="text" autocomplete="name" maxlength="60">
-      </div>
-
-      <div class="field">
-        <label for="authEmail">E-mail</label>
-        <input id="authEmail" type="email" autocomplete="email" required>
-      </div>
-
-      <div class="field" id="passwordField">
-        <label for="authPassword">Senha</label>
-        <input id="authPassword" type="password" autocomplete="current-password" minlength="6" required>
-      </div>
-
-      <button class="primary-btn modal-submit" id="authSubmit" type="submit">
-        Entrar
-      </button>
-    </form>
-
-    <div class="form-message" id="authMessage" aria-live="polite"></div>
-
-    <div class="modal-links">
-      <button class="link-btn" id="switchAuth">Criar uma conta</button>
-      <button class="link-btn" id="forgotPassword">Esqueci minha senha</button>
-    </div>
-    <p class="guest-note">Você também pode continuar usando a Facility AI como visitante.</p>
-  </div>
-</div>
-
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-
-<script>
-/* ==========================================
-   1. CONFIGURAÇÃO FIREBASE
-========================================== */
-
-const firebaseConfig = {
-  apiKey: "AIzaSyC9z1NuL5HD-JMk0vCr9Ziq00e0CY7WV78",
-  authDomain: "facility-ai-56.firebaseapp.com",
-  projectId: "facility-ai-56",
-  storageBucket: "facility-ai-56.firebasestorage.app",
-  messagingSenderId: "717816896710",
-  appId: "1:717816896710:web:0f6cdad966e8d026090bc7"
-};
-
-let auth = null;
-let db = null;
-let firebaseReady = false;
-let currentUser = null;
-
-try {
-  firebase.initializeApp(firebaseConfig);
-  auth = firebase.auth();
-  db = firebase.firestore();
-  firebaseReady = true;
-} catch (error) {
-  console.error("Erro ao iniciar Firebase:", error);
-}
-
-/* ==========================================
-   2. ELEMENTOS E ESTADO
-========================================== */
-
-const $ = id => document.getElementById(id);
-
-const welcome = $("welcome");
-const welcomeText = $("welcomeText");
-const messages = $("messages");
-const input = $("userInput");
-const sendBtn = $("sendBtn");
-const historyBox = $("history");
-const sidebar = $("sidebar");
-
-let chats = [];
-let currentChat = null;
-let busy = false;
-let authMode = "login";
-let dataVersion = 0;
-
-const greetings = [
-  "Olá! Que bom ter você aqui. Como posso ajudar hoje?",
-  "Bem-vindo! Estou pronta para explorar novas ideias com você.",
-  "Oi! Este espaço é seu. Pode perguntar, aprender e compartilhar suas dúvidas.",
-  "Que bom receber você! Vamos descobrir algo novo juntos?"
-];
-
-function guestStorageKey() {
-  return "facilityAI_guest_chats_v1";
-}
-
-function makeId() {
-  return "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2,8);
-}
-
-function setConnection(text, color) {
-  $("connectionStatus").textContent = "● " + text;
-  $("connectionStatus").style.color = color || "var(--green)";
-}
-
-function showMessage(text, type) {
-  const el = $("authMessage");
-  el.textContent = text;
-  el.className = "form-message " + (type || "");
-}
-
-function friendlyError(error) {
-  const errors = {
-    "auth/email-already-in-use": "Este e-mail já possui uma conta.",
-    "auth/invalid-email": "Digite um endereço de e-mail válido.",
-    "auth/weak-password": "A senha precisa ter pelo menos 6 caracteres.",
-    "auth/user-not-found": "Não encontramos uma conta com este e-mail.",
-    "auth/wrong-password": "E-mail ou senha incorretos.",
-    "auth/invalid-credential": "E-mail ou senha incorretos.",
-    "auth/too-many-requests": "Muitas tentativas. Aguarde um pouco e tente novamente.",
-    "auth/network-request-failed": "Falha de conexão. Verifique sua internet.",
-    "permission-denied": "Acesso negado pelo Firestore. Confira as regras de segurança."
-  };
-
-  return errors[error.code] || "Não foi possível concluir. Tente novamente.";
-}
-
-/* ==========================================
-   3. VISITANTE E HISTÓRICO LOCAL
-========================================== */
-
-function loadGuestChats() {
-  try {
-    chats = JSON.parse(localStorage.getItem(guestStorageKey()) || "[]");
-    if (!Array.isArray(chats)) chats = [];
-  } catch {
-    chats = [];
-  }
-  renderHistory();
-}
-
-function saveGuestChats() {
-  localStorage.setItem(guestStorageKey(), JSON.stringify(chats));
-  renderHistory();
-}
-
-async function loadUserChats(user) {
-  const version = ++dataVersion;
-  try {
-    const snapshot = await db.collection("users")
-      .doc(user.uid).collection("chats")
-      .orderBy("updatedAt", "desc").limit(50).get();
-
-    if (version !== dataVersion || !currentUser || currentUser.uid !== user.uid) return;
-
-    chats = snapshot.docs.map(doc => ({
-      id: doc.id,
-      title: doc.data().title || "Conversa",
-      messages: Array.isArray(doc.data().messages) ? doc.data().messages : []
-    }));
-
-    renderHistory();
-
-    if (currentChat) {
-      const found = chats.find(c => c.id === currentChat.id);
-      if (found) openChat(found.id);
-      else createChat();
-    } else {
-      createChat();
-    }
-  } catch (error) {
-    console.error(error);
-    setConnection("Erro no histórico", "var(--danger)");
-    alert("Não foi possível carregar seu histórico. Verifique as regras do Firestore.");
-  }
-}
-
-async function saveCurrentChat() {
-  if (!currentChat) return;
-
-  const chat = currentChat;
-
-  if (!currentUser) {
-    saveGuestChats();
-    return;
-  }
-
-  try {
-    await db.collection("users")
-      .doc(currentUser.uid)
-      .collection("chats")
-      .doc(chat.id)
-      .set({
-        title: chat.title,
-        messages: chat.messages,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-
-    setConnection("Conta sincronizada");
-  } catch (error) {
-    console.error("Erro ao salvar conversa:", error);
-    setConnection("Erro ao sincronizar", "var(--danger)");
-    alert("A conversa não foi sincronizada. Confira as regras do Firestore.");
-  }
-}
-
-/* ==========================================
-   4. HISTÓRICO E CONVERSAS
-========================================== */
-
-function renderHistory() {
-  historyBox.innerHTML = "";
-
-  if (!chats.length) {
-    historyBox.innerHTML =
-      '<div class="history-empty">Suas conversas aparecerão aqui.</div>';
-    return;
-  }
-
-  chats.forEach(chat => {
-    const row = document.createElement("div");
-    row.className = "history-row";
-
-    const item = document.createElement("button");
-    item.className = "history-item" + (currentChat && currentChat.id === chat.id ? " active" : "");
-    item.textContent = "◌  " + chat.title;
-    item.onclick = () => openChat(chat.id);
-
-    const del = document.createElement("button");
-    del.className = "delete-chat";
-    del.textContent = "×";
-    del.title = "Excluir conversa";
-    del.setAttribute("aria-label", "Excluir conversa");
-    del.onclick = event => {
-      event.stopPropagation();
-      deleteChat(chat.id);
-    };
-
-    row.append(item, del);
-    historyBox.appendChild(row);
-  });
-}
-
-function createChat() {
-  currentChat = {
-    id: makeId(),
-    title: "Nova conversa",
-    messages: []
-  };
-
-  chats.unshift(currentChat);
-  welcome.style.display = "block";
-  messages.style.display = "none";
-  messages.innerHTML = "";
-
-  welcomeText.textContent =
-    greetings[Math.floor(Math.random() * greetings.length)];
-
-  renderHistory();
-  sidebar.classList.remove("open");
-}
-
-function openChat(id) {
-  const chat = chats.find(c => c.id === id);
-  if (!chat) return;
-
-  currentChat = chat;
-  welcome.style.display = "none";
-  messages.style.display = "flex";
-  messages.innerHTML = "";
-
-  chat.messages.forEach(m => renderMessage(m.role, m.text));
-  renderHistory();
-  sidebar.classLis
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
